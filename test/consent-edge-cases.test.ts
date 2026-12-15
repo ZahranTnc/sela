@@ -9,6 +9,7 @@ import {
   requestCancellation,
   withdrawRequest,
   type ConsentResult,
+  type ConsentView,
   type DecisionInput,
 } from '../src/consent/index.ts';
 
@@ -178,4 +179,48 @@ test('G4 N4: unusable or superseded revisions cannot authorize execution after a
   });
   assert.equal(result.ok, false);
   if (!result.ok) assert.equal(result.error.code, 'STALE_REVISION');
+});
+
+test('confirmation requires the saved evidence for client consent', () => {
+  const view = atlasProviderView() as ConsentView;
+  must(acceptOption(view, acceptInput()));
+  view.consentAudit!.snapshots.length = 0;
+
+  const result = confirmOption(view, confirmInput());
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.error.code, 'STALE_REVISION');
+  assert.equal(view.request.state, 'Negotiating');
+});
+
+test('execution requires saved evidence for each consent', () => {
+  for (const missing of ['CON-CLIENT-1', 'CON-PROVIDER-1']) {
+    const view = approvedView() as ConsentView;
+    view.consentAudit!.snapshots = view.consentAudit!.snapshots.filter((s) => s.consentId !== missing);
+
+    const result = assertConsentForExecution(view, {
+      requestId: REQUEST,
+      revisionId: REVISION,
+      optionId: OPTION_A,
+      at: T2,
+    });
+    assert.equal(result.ok, false, missing);
+    if (!result.ok) assert.equal(result.error.code, 'STALE_REVISION');
+  }
+});
+
+test('execution rechecks the date anchoring the remaining capacity estimate', () => {
+  const view = approvedView();
+  view.capacityPlan!.asOf = '2026-12-16';
+
+  const result = assertConsentForExecution(view, {
+    requestId: REQUEST,
+    revisionId: REVISION,
+    optionId: OPTION_A,
+    at: T2,
+  });
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.equal(result.error.code, 'STALE_REVISION');
+    assert.ok(result.error.changes?.some((change) => change.path === 'capacityPlan.asOf'));
+  }
 });

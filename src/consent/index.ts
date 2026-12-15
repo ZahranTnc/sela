@@ -347,6 +347,24 @@ function captureSnapshot(
   auditFor(view).snapshots.push(deepFreeze(snapshot));
 }
 
+function snapshotForConsent(
+  view: ProviderRequestView,
+  consent: Consent,
+  revision: OfferRevision,
+): ConsentSnapshot | undefined {
+  const matches = (view as ConsentView).consentAudit?.snapshots.filter(
+    (snapshot) => snapshot.consentId === consent.id,
+  );
+  const snapshot = matches?.length === 1 ? matches[0] : undefined;
+  if (
+    snapshot?.revisionId === revision.revisionId &&
+    snapshot.version === revision.version &&
+    snapshot.optionId === consent.optionId &&
+    snapshot.capturedAt === consent.at
+  ) return snapshot;
+  return undefined;
+}
+
 function compare(out: MaterialChange[], path: string, expected: unknown, actual: unknown, kind: MaterialChangeKind): void {
   if (!same(expected, actual)) {
     out.push({ path, kind, expected: clone(expected), actual: clone(actual) });
@@ -364,7 +382,7 @@ function compareCapacity(
     return;
   }
   for (const field of [
-    'baselineId', 'baselineVersion', 'workingDays', 'skills', 'spareHours', 'rates',
+    'baselineId', 'baselineVersion', 'asOf', 'workingDays', 'skills', 'spareHours', 'rates',
     'purchasableHours', 'budgetCap', 'currency', 'providerLocks', 'requested', 'overrides',
   ] as const) {
     compare(out, `${path}.${field}`, expected[field], actual[field], 'capacity');
@@ -724,7 +742,11 @@ export function confirmOption(view: ProviderRequestView, input: DecisionInput): 
     logDecision(view, baseLog, 'confirm', 'rejected', 'STALE_REVISION');
     return failure('STALE_REVISION', 'The request is not awaiting provider confirmation.');
   }
-  const snapshot = auditFor(view).snapshots.find((s) => s.consentId === clientAcceptance.id) ?? null;
+  const snapshot = snapshotForConsent(view, clientAcceptance, revision);
+  if (!snapshot) {
+    logDecision(view, baseLog, 'confirm', 'rejected', 'STALE_REVISION');
+    return failure('STALE_REVISION', 'The saved client consent snapshot is missing or does not match.');
+  }
   const materialChanges = findMaterialChanges(view, revision.revisionId, input.optionId, snapshot);
   if (materialChanges.length > 0) {
     invalidateForMaterialChange(view, {
@@ -1142,12 +1164,14 @@ export function assertConsentForExecution(
   const option = revision.options.find((o) => o.optionId === input.optionId);
   if (!option) return failure('VALIDATION', 'The accepted option is not on this revision.');
 
-  const snapshots = auditFor(view).snapshots;
-  const clientSnapshot = snapshots.find((s) => s.consentId === client.id) ?? null;
-  const providerSnapshot = snapshots.find((s) => s.consentId === provider.id) ?? null;
+  const clientSnapshot = snapshotForConsent(view, client, revision);
+  const providerSnapshot = snapshotForConsent(view, provider, revision);
+  if (!clientSnapshot || !providerSnapshot) {
+    return failure('STALE_REVISION', 'Both matching consent snapshots are required before writes.');
+  }
   const changes = dedupe([
     ...findMaterialChanges(view, revision.revisionId, input.optionId, clientSnapshot),
-    ...(providerSnapshot ? findMaterialChanges(view, revision.revisionId, input.optionId, providerSnapshot) : []),
+    ...findMaterialChanges(view, revision.revisionId, input.optionId, providerSnapshot),
   ]);
   if (changes.length > 0) {
     invalidateForMaterialChange(view, {
