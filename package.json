@@ -1,0 +1,19 @@
+{
+  "name": "sela",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sela: negotiate one release change between a fixed-price provider and a client (Atlassian Forge app)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}
