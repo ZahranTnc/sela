@@ -15,6 +15,8 @@ export interface WorkItem {
   remaining: Partial<Hours>;
   /** Planned hours completed per working day, by skill. Undefined means no schedule for this item. */
   dailyProgress?: Partial<Hours>;
+  /** Dated consumption from the confirmed working calendar. Unlisted dates have no planned work. */
+  schedule?: { date: string; hours: Partial<Hours> }[];
   /** Effort spent once if the item is deferred, by skill. Reduces recovered hours. */
   cancellationEffort?: Partial<Hours>;
   /** Issue keys this item needs (its prerequisites). */

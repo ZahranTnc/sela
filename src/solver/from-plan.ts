@@ -14,13 +14,6 @@ function known(h: SkillHours): Partial<Hours> {
 // shortcut: assumes 2 decimal minor units (USD, EUR); use the currency's ISO 4217 exponent for others.
 const major = (m: Money) => m.minor / 100;
 
-// shortcut: the solver models a constant daily burn, so each skill takes the largest planned day
-// (the last day of an item can be shorter, which the solver's max(0, ...) already covers).
-// Upgrade the solver to consume the dated schedule if plans with uneven daily burn appear.
-function dailyBurn(skills: string[], schedule: { hours: Record<string, number> }[]): Hours {
-  return Object.fromEntries(skills.map((s) => [s, Math.max(0, ...schedule.map((d) => d.hours[s] ?? 0))]));
-}
-
 export function toSolverInput(plan: CapacityPlan, baseline: Baseline, opts: { staffingConfirmed?: boolean } = {}): SolverInput {
   const issue = new Map(baseline.issues.map((i) => [i.issueKey, i]));
   const items: WorkItem[] = plan.issues.map((e) => {
@@ -30,7 +23,7 @@ export function toSolverInput(plan: CapacityPlan, baseline: Baseline, opts: { st
       id: e.issueKey,
       name: snap?.summary ?? e.issueKey,
       remaining: known(e.remainingHours),
-      ...(e.schedule ? { dailyProgress: dailyBurn(plan.skills, e.schedule) } : {}),
+      ...(e.schedule ? { schedule: e.schedule.map(({ date, hours }) => ({ date, hours: { ...hours } })) } : {}),
       cancellationEffort: e.cancellationHours,
       ...(snap?.dependsOn.length ? { dependsOn: snap.dependsOn } : {}),
       ...(unresolved.length ? { unresolvedLinks: unresolved } : {}),

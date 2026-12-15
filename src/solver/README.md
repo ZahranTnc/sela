@@ -12,7 +12,7 @@ Pure TypeScript. No Forge, Jira or network imports. Ported and generalized from 
 Rules implemented:
 
 - Every day is evaluated against the same snapshot. Recoverable hours per deferred item and skill are
-  `max(0, remaining - dailyProgress * workingDaysElapsed) - cancellationEffort`.
+  `max(0, remaining - plannedHoursBeforeDecisionDay) - cancellationEffort`.
 - Shortfall per skill is `max(0, requested - spare - recovered)`. Added cost is shortfall times that skill's rate.
   A shortfall above `purchase[skill].maxHours` makes the plan infeasible.
 - Locked, completed, zero-remaining, missing-estimate, unresolved-link and cyclic items are excluded and
@@ -31,7 +31,7 @@ Rules implemented:
 Input from the shared contract: `toSolverInput(capacityPlan, baseline)` in `from-plan.ts` maps the CD01
 `CapacityPlan` and `Baseline` (`src/shared/types.ts`) to `SolverInput`. Null hours, rates, purchase limits,
 calendar or schedule are left out, so they stay unknown. Money in minor units becomes major units (2-decimal
-currencies). A dated schedule becomes a constant daily burn per skill (the largest planned day).
+currencies). The solver counts only work scheduled on confirmed working days before the decision date.
 The tests use the shared Atlas fixture (`src/fixtures/atlas.ts`) and check that its Dec 18 and Dec 19 offers
 match the solver.
 

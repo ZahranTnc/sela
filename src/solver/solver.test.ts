@@ -90,7 +90,16 @@ test('T2: daily progress x0.75 and x1.25 with fractional hours give last free da
   const scaled = (k: number) => {
     const input = atlas();
     for (const it of input.items) {
-      it.dailyProgress = { backend: it.dailyProgress!.backend! * k, frontend: it.dailyProgress!.frontend! * k };
+      // T2 changes Atlas's uniform work rate, then rebuilds the calendar.
+      // Scaling the already-truncated final row would leave work unscheduled.
+      const baseRate = it.schedule?.[0]?.hours ?? {};
+      it.schedule = ATLAS_DATES.map((date, dayIndex) => ({
+        date,
+        hours: Object.fromEntries(input.skills.map((skill) => {
+          const rate = (baseRate[skill] ?? 0) * k;
+          return [skill, Math.max(0, Math.min(rate, (it.remaining[skill] ?? 0) - rate * dayIndex))];
+        })),
+      }));
     }
     return input;
   };
@@ -129,7 +138,7 @@ test('T6: a missing rate hides money but keeps the date; a missing schedule then
 
 test('Missing per-item schedule also hides dates instead of assuming no progress', () => {
   const input = atlas();
-  delete input.items[0].dailyProgress;
+  delete input.items[0].schedule;
   const f = forecast(input);
   assert.equal(f.datesHidden, true);
   assert.equal(f.lastFreeDay, null);
@@ -369,4 +378,24 @@ test('Shared fixture offers match the solver: Dec 18 revision 1 and Dec 19 draft
   assert.deepEqual(d19.recovered, opt2.recoveredHours);
   assert.deepEqual(d19.shortfall, opt2.remainingDeficit);
   assert.equal(d19.addedCost! * 100, opt2.addedCost!.minor);
+});
+
+
+test('F3: an uneven calendar counts work only after its scheduled day', () => {
+  const v = atlasProviderView();
+  const p = v.capacityPlan!;
+  p.workingDays = ['2026-12-15', '2026-12-16', '2026-12-17'];
+  p.providerLocks = [];
+  p.requested.hours = { backend: 6, frontend: 0 };
+  p.spareHours = { backend: 0, frontend: 0 };
+  p.issues = [{
+    issueKey: 'AT-201',
+    remainingHours: { backend: 6, frontend: 0 },
+    schedule: [{ date: '2026-12-16', hours: { backend: 6, frontend: 0 } }],
+    cancellationHours: { backend: 0, frontend: 0 },
+  }];
+  const result = forecast(toSolverInput(p, v.baseline), { budgetCap: 0 });
+  assert.equal(result.days[1].best?.addedCost, 0);
+  assert.equal(result.lastFreeDay, '2026-12-16');
+  assert.equal(result.nextIncrease?.date, '2026-12-17');
 });
