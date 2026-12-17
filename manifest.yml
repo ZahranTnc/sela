@@ -1,0 +1,32 @@
+# Forge manifest skeleton. The app id is a placeholder until `forge register`.
+# Provider: Jira project page. Client: JSM portal request detail (PRD §06).
+# UI builds under static/*/build are owned by the frontend workstream.
+modules:
+  jira:projectPage:
+    - key: sela-provider-page
+      title: Sela
+      resource: provider-ui
+      resolver:
+        function: resolver
+  jiraServiceManagement:portalRequestDetail:
+    - key: sela-client-request
+      title: Sela change request
+      resource: client-ui
+      resolver:
+        function: resolver
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: provider-ui
+    path: static/provider/build
+  - key: client-ui
+    path: static/client/build
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
