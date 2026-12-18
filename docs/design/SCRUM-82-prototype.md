@@ -6,6 +6,7 @@ Design hand-off for SCRUM-85 (client screens) and SCRUM-87 (provider screens).
   (owner-shared; ask Zahran for access if the link does not open).
 - Sources of every screen: [`prototype/`](prototype/) (`*.dc.html`, canvas component format; open them
   through the canvas link above, they are not standalone pages).
+- Layout guide (primary): [`MOBBIN-GUIDEBOOK.md`](MOBBIN-GUIDEBOOK.md), one Mobbin reference set per screen.
 - Visual rules: [`prototype/PILOT.md`](prototype/PILOT.md) (current direction) and the colour values in
   [`prototype/SPEC.md`](prototype/SPEC.md). Where the two differ, PILOT.md wins: neutral chrome, ink
   primary button, stage colour only on the current step, selections and data marks.
