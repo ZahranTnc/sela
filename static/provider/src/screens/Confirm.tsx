@@ -185,7 +185,7 @@ function Stale({ rev, option }: { rev: OfferRevision; option: OfferOption }) {
             {changes.map((c) => <li key={c.path}>{describeChange(view, c)}</li>)}
           </ul>
           <p>
-            {short.length ? <>{option.label} no longer covers the work: it is now <span className="sela-num">{listText(short)}</span> hours short. </> : null}
+            {short.length ? <>{option.label} no longer covers the work: it is now <span className="sela-tnum">{listText(short)}</span> hours short. </> : null}
             Sela won't apply an offer that no longer matches Jira, so nothing was changed in Jira.
           </p>
         </Card>

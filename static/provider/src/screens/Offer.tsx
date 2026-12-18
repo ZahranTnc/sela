@@ -126,7 +126,7 @@ function PublishForm({ pending }: { pending: PendingOffer }) {
                   {cost === null
                     ? `Internal cost is hidden because a rate is missing. Set ${client}'s price from your own estimate.`
                     : bought.length
-                      ? <>Your internal cost is <Money value={cost} /> for {listText(bought)} bought hours. {client} sees only this price.</>
+                      ? <>Your internal cost is <Money value={cost} inline /> for {listText(bought)} bought hours. {client} sees only this price.</>
                       : <>No extra internal cost. {client} sees only this price.</>}
                 </span>
               </div>

@@ -8,9 +8,11 @@ export interface MoneyProps {
   /** Why it is hidden, read by screen readers and shown as a tooltip. */
   hiddenReason?: string;
   className?: string;
+  /** Inside a sentence: Inter with tabular figures instead of IBM Plex Mono. */
+  inline?: boolean;
 }
 
-export function Money({ value, hiddenLabel = 'Hidden', hiddenReason = 'Amount unknown', className }: MoneyProps) {
+export function Money({ value, hiddenLabel = 'Hidden', hiddenReason = 'Amount unknown', className, inline }: MoneyProps) {
   if (value === null) {
     return (
       <span className={['sela-money--hidden', className].filter(Boolean).join(' ')} title={hiddenReason}>
@@ -19,5 +21,5 @@ export function Money({ value, hiddenLabel = 'Hidden', hiddenReason = 'Amount un
       </span>
     );
   }
-  return <span className={['sela-money', className].filter(Boolean).join(' ')}>{formatMoney(value)}</span>;
+  return <span className={[inline ? 'sela-money--inline' : 'sela-money', className].filter(Boolean).join(' ')}>{formatMoney(value)}</span>;
 }

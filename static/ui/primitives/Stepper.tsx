@@ -14,7 +14,11 @@ function Check() {
   );
 }
 
-/** Compact numbered stage stepper; only the current number carries the stage colour. */
+/**
+ * Compact numbered stage stepper; only the current number carries the stage colour.
+ * At phone width (<=480px) it collapses to one row: numbered dots for every step and
+ * "Step 2 of 4 · What-if" on the current one. Other labels stay for screen readers.
+ */
 export function Stepper({ steps, label = 'Stage' }: { steps: Step[]; label?: string }) {
   return (
     <nav aria-label={label} className="sela-stepper">
@@ -24,7 +28,10 @@ export function Stepper({ steps, label = 'Stage' }: { steps: Step[]; label?: str
           const body = (
             <>
               <span className="sela-stepper__num" aria-hidden="true">{s.state === 'done' ? <Check /> : i + 1}</span>
-              {s.label}
+              {s.state === 'current' && (
+                <span className="sela-stepper__count" aria-hidden="true">Step {i + 1} of {steps.length} · </span>
+              )}
+              <span className="sela-stepper__label">{s.label}</span>
               {s.state === 'done' && <span className="sela-visually-hidden"> (done)</span>}
             </>
           );

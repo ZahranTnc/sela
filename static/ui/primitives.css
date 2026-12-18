@@ -42,6 +42,12 @@ textarea {
   font-family: var(--sela-mono);
   font-variant-numeric: tabular-nums;
 }
+/* Numbers inside running text: Inter with tabular figures, not the mono face. */
+.sela-tnum,
+.sela-money--inline {
+  font-family: var(--sela-font);
+  font-variant-numeric: tabular-nums;
+}
 .sela-visually-hidden {
   position: absolute;
   width: 1px;
@@ -199,6 +205,38 @@ button.sela-stepper__item:hover {
   place-items: center;
   font-size: 11px;
   flex: none;
+}
+.sela-stepper__count {
+  display: none;
+}
+@media (max-width: 480px) {
+  .sela-stepper ol {
+    flex-wrap: nowrap;
+    gap: 4px;
+    align-items: center;
+  }
+  .sela-stepper__item {
+    min-width: var(--sela-target);
+    min-height: var(--sela-target);
+    justify-content: center;
+  }
+  .sela-stepper__item--current {
+    padding-left: 12px;
+    justify-content: flex-start;
+    white-space: nowrap;
+  }
+  .sela-stepper__item:not(.sela-stepper__item--current) .sela-stepper__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .sela-stepper__count {
+    display: inline;
+  }
 }
 .sela-stepper__item--current .sela-stepper__num {
   background: var(--stage-d2);

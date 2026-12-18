@@ -46,7 +46,7 @@ function OfferStatus() {
     return (
       <Notice tone="warning" title={`Your ${formatShortDate(rev.decisionDay)} offer no longer fits`}>
         It was priced for {formatShortDate(rev.decisionDay)}. Since {formatShortDate(today)} started it is{' '}
-        <span className="sela-num">{listText(short)}</span> hours short. {view.request.clientDisplayName} has not answered it yet, so run a new
+        <span className="sela-tnum">{listText(short)}</span> hours short. {view.request.clientDisplayName} has not answered it yet, so run a new
         search before she does.
       </Notice>
     );

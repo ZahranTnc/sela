@@ -27,6 +27,12 @@ describe('P2 what-if workspace', () => {
     expect(optionCards()[0].textContent).toContain('$200');
   });
 
+  it('sets numbers in running sentences in Inter tabular figures, not mono', async () => {
+    await openWhatIf();
+    const hours = screen.getByText('16 backend + 8 frontend h');
+    expect(hours.className).toBe('sela-tnum');
+  });
+
   it('changes the decision day from the keyboard and updates the forecast', async () => {
     const user = await openWhatIf();
     checkedDay().focus();
@@ -130,7 +136,7 @@ describe('provider flow P1 to P4', () => {
     render(<App client={createSampleClient()} />);
     await screen.findByRole('heading', { level: 1, name: 'Change requests' });
     expect(screen.getByText('Your Dec 18 offer no longer fits')).toBeTruthy();
-    expect(screen.getByText(/4 backend and 2 frontend/)).toBeTruthy();
+    expect(screen.getByText(/4 backend and 2 frontend/).className).toBe('sela-tnum');
 
     await user.click(screen.getByRole('button', { name: 'Open what-if' }));
     await user.click(screen.getByRole('button', { name: 'Review and publish Option A' }));

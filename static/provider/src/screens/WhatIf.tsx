@@ -185,7 +185,7 @@ function Timeline({ entry, onDate }: { entry: WhatIfEntry; onDate: (d: IsoDate) 
             <dd>
               {tl.moneyHidden && tl.budgetCap > 0 ? 'Hidden, a rate is missing'
                 : tl.lastAffordableDay ? formatWeekdayDate(tl.lastAffordableDay) : 'None left'}
-              <span className="sela-meta">{cap.minor === 0 ? ' · no extra budget' : <> · within <Money value={cap} /> budget</>}</span>
+              <span className="sela-meta">{cap.minor === 0 ? ' · no extra budget' : <> · within <Money value={cap} inline /> budget</>}</span>
             </dd>
           </div>
           <div>
@@ -445,7 +445,7 @@ export function WhatIf() {
       breadcrumb={breadcrumb(view)}
       title={`${requestedName(view)} request`}
       status={<RequestStatePill state={view.request.state} />}
-      sub={<>{requestSummary(view)}{hours && <> · <span className="sela-num">{hours}</span></>}</>}
+      sub={<>{requestSummary(view)}{hours && <> · <span className="sela-tnum">{hours}</span></>}</>}
       sample={sample}
       onNavigate={navigate}
       actions={
